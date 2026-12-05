@@ -1,15 +1,22 @@
 # Bad Engine
 
-In the standalone workspace, `cargo run -p cubes` starts a four-material
-flat world in the terminal. Move the light around the wall with `wasd` and
-Enter; `q` quits. `cargo test --workspace` runs the engine's own tests.
+[Документация на русском: запуск и первый мир](docs/getting-started.ru.md) ·
+[Устройство движка](docs/architecture.ru.md)
 
-A voxel engine in Rust: chunked worlds with packed storage and flood-fill
-light, a greedy mesher with ambient occlusion, a wgpu renderer (shadows,
-sky, fog, a texture atlas that splits itself for GLES phones), a pixel UI
-toolkit, a generated-music mixer, an authoritative client/server loop with
-Noise-encrypted connections, and a scripted test harness that plays a real
-server and client together. Desktop and Android.
+Bad Engine is a set of Rust libraries for building voxel games. Its runnable
+example, [`cubes`](examples/cubes/src/main.rs), draws a top-down light map in
+the terminal. The workspace also contains GPU rendering components and server
+libraries; the example does not open a 3D window or start a server.
+
+```sh
+git clone https://github.com/boobser1488/bad-engine.git
+cd bad-engine
+cargo run --locked -p cubes
+```
+
+Move the light with `wasd` followed by Enter; `q` quits.
+Run `cargo test --locked --workspace` for the workspace tests, or
+`cargo doc --locked --workspace --no-deps --open` to browse the API.
 
 **This engine was written by an AI (Claude, by Anthropic) at its author's
 direction.** No human has independently reviewed the code. It came out of
@@ -26,6 +33,9 @@ time. So far:
 
 | crate | what it is |
 |---|---|
+| `bad_engine_build` | build-script helper for computing native mod ABI fingerprints |
+| `bad_engine_net` | Noise handshake, encrypted records and remembered server identities |
+| `bad_engine_server` | listener and session tasks, admission, tick scheduling, chunk generation and storage |
 | `bad_engine_platform` | the window, keys, mouse and fingers as plain values; the winit backend (the only code naming winit); clipboard, console, crash log; Android logcat, asset unpack and activity glue |
 | `bad_engine_audio` | the output device and its silent fallback (the only code naming cpal); the mixer on the audio thread; a composer that writes music as it plays from a book of motifs and moods the game hands it; underrun watch, thread priority, Ogg Vorbis and WAV clips |
 | `bad_engine_ui` | the interface's vertex, widgets laid out in their own space with every hit test the exact inverse of what draws it, text fields and a phone's input method kept in step with them, held keys and key bindings by name, a style sheet of roles re-read while running, a pixel font's metrics and atlas (the sheet is the game's), and a CPU rasteriser for pictures of screens without a card |
