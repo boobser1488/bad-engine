@@ -1,5 +1,7 @@
 # Bad Engine
 
+English: [Getting started](docs/getting-started.md) · [Architecture](docs/architecture.md)
+
 [Документация на русском: запуск и первый мир](docs/getting-started.ru.md) ·
 [Устройство движка](docs/architecture.ru.md)
 
