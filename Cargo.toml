@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["bad_engine_platform", "bad_engine_audio", "bad_engine_ui", "bad_engine_core", "bad_engine_build", "bad_engine_render", "bad_engine_voxel", "bad_engine_server", "bad_engine_net", "examples/cubes"]
+
+[workspace.package]
+edition = "2021"
+
+[workspace.dependencies]
+anyhow = "1"
+argon2 = "0.5"
+bincode = "1"
+blake2 = { version = "0.10", default-features = false }
+getrandom = "0.3"
+serde = { version = "1", features = ["derive", "rc"] }
+snow = { version = "0.10", default-features = false, features = ["use-chacha20poly1305", "use-blake2", "use-curve25519", "use-getrandom"] }
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "macros", "net", "io-util", "io-std", "sync", "time", "signal"] }
+toml = "0.8"
