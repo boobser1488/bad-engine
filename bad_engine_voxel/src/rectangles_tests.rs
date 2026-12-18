@@ -1,5 +1,24 @@
 use super::*;
 
+#[test]
+fn vertical_faces_merge_across_255_and_high_planes_stay_separate() {
+    let cell = |face, plane, u, v| Mergeable { face, plane, u, v, key: 1 };
+    let cells = [
+        cell(0, 0, 0, 0),
+        cell(0, 256, 0, 0),
+        cell(2, 0, 255, 0),
+        cell(2, 0, 256, 0),
+        cell(4, 0, 0, 255),
+        cell(4, 0, 0, 256),
+    ];
+    let mut rects = Vec::new();
+    scan_sorted(&cells, &mut Vec::new(), 16, &mut rects);
+    assert_eq!(rects.len(), 4);
+    assert_eq!((rects[0].plane, rects[1].plane), (0, 256));
+    assert_eq!((rects[2].u0, rects[2].w), (255, 2));
+    assert_eq!((rects[3].v0, rects[3].h), (255, 2));
+}
+
 /// The corners of a unit rectangle in (u, v), for the triangulation
 /// tests: A, B, C, D go round counter-clockwise.
 fn rect_uv(w: u32, h: u32, points: &EdgePoints) -> Vec<(f32, f32)> {

@@ -270,6 +270,11 @@ pub fn ceiling(device: &wgpu::Device) -> u64 {
 
 impl Arena {
     pub fn new(device: &wgpu::Device, vertex_stride: u64) -> Self {
+        // Start at 14 MiB instead of 56 MiB for phone terrain. Grow on
+        // demand using the same allocator as large desktop worlds.
+        #[cfg(target_os = "android")]
+        return Self::with_capacity(device, vertex_stride, INITIAL_VERTICES / 4, INITIAL_INDICES / 4);
+        #[cfg(not(target_os = "android"))]
         Self::with_capacity(device, vertex_stride, INITIAL_VERTICES, INITIAL_INDICES)
     }
 
@@ -378,6 +383,32 @@ impl Arena {
         vertices: &[V],
         indices: &[u32],
     ) -> Option<(Block, Block)> {
+        self.upload_inner(device, queue, vertices, indices, false)
+    }
+
+    /// Metal's virtual GPU can fetch the wrong chunk with a nonzero
+    /// base vertex. Bake the offset once, not on every draw or frame.
+    /// With the entire arena bound, pass `0` as `base_vertex` on macOS
+    /// and `vertex_block.start as i32` elsewhere. [`Self::upload`] keeps
+    /// indices relative on every platform.
+    pub fn upload_terrain<V: bytemuck::Pod>(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        vertices: &[V],
+        indices: &[u32],
+    ) -> Option<(Block, Block)> {
+        self.upload_inner(device, queue, vertices, indices, cfg!(target_os = "macos"))
+    }
+
+    fn upload_inner<V: bytemuck::Pod>(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        vertices: &[V],
+        indices: &[u32],
+        absolute: bool,
+    ) -> Option<(Block, Block)> {
         let vertex_block = self.claim_vertices(device, queue, vertices.len() as u64)?;
         let Some(index_block) = self.claim_indices(device, queue, indices.len() as u64) else {
             // The vertices were claimed and nothing will be written into
@@ -395,6 +426,14 @@ impl Arena {
             );
         }
         if !indices.is_empty() {
+            let rebased;
+            let indices = if absolute && vertex_block.start != 0 {
+                let base = vertex_block.start as u32;
+                rebased = indices.iter().map(|i| base + i).collect::<Vec<_>>();
+                &rebased[..]
+            } else {
+                indices
+            };
             queue.write_buffer(
                 &self.index_buffer,
                 index_block.start * 4,

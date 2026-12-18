@@ -7,9 +7,11 @@ use bad_engine_core::{CHUNK_SIZE_X, CHUNK_SIZE_Y, CHUNK_SIZE_Z};
 #[derive(Clone, Copy)]
 pub struct Mergeable {
     pub face: u8,
-    pub plane: u8,
-    pub u: u8,
-    pub v: u8,
+    // Any of these can be the vertical axis. A byte moved merged faces
+    // above 255 down into the mountain while unmerged faces stayed put.
+    pub plane: u16,
+    pub u: u16,
+    pub v: u16,
     pub key: u64,
 }
 

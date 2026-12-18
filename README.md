@@ -17,6 +17,19 @@ cargo run --locked -p cubes
 ```
 
 Move the light with `wasd` followed by Enter; `q` quits.
+
+**Migration from the December 5 snapshot:** `Mergeable::plane`, `u` and `v`
+now use `u16`. Convert coordinates directly to `u16` without truncating them
+to `u8` first. When switching terrain meshes from `Arena::upload` to
+`Arena::upload_terrain`, draw with `base_vertex = 0` on macOS only; those
+indices already include the vertex offset.
+
+**Обновление с версии от 5 декабря:** координаты `plane`, `u` и `v` в
+`Mergeable` теперь имеют тип `u16`. Не приводите их сначала к `u8`:
+потеряется высота выше 255 блоков. Если переходите с `Arena::upload` на
+`Arena::upload_terrain`, только на macOS задавайте `base_vertex = 0`:
+смещение уже включено в индексы.
+
 Run `cargo test --locked --workspace` for the workspace tests, or
 `cargo doc --locked --workspace --no-deps --open` to browse the API.
 

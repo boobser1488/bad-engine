@@ -689,7 +689,11 @@ fn deck_at(dir: vec3<f32>, overcast: f32) -> Deck {
         // across a smooth field it would be a hard white outline a pixel
         // wide, the paper cut-out the deck was. A real cloud's edge is
         // where it thins to nothing, and this is that.
-        deck.amount = smoothstep(cut - 0.02, cut + 0.08, density);
+        // A shallow ray crosses more of the field per pixel. Feather that
+        // distant silhouette without softening the clouds directly overhead.
+        let grazing = 1.0 - smoothstep(0.10, 0.85, toward);
+        let feathered_density = mix(density, cut + 0.03, 0.2 * grazing);
+        deck.amount = smoothstep(cut - 0.02, cut + 0.08, feathered_density);
         deck.thick = smoothstep(cut, cut + 0.30, density);
         deck.travel = travel;
         deck.sample_at = sample_at;
